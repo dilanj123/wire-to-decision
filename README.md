@@ -112,3 +112,14 @@ The work used the qualified open-source EDA/verification toolchain and AI-assist
 ## Limits
 
 The 156.25 MHz target remains unmet. No physical FPGA run, board pinout, package I/O timing validation, physical latency/throughput measurement or commercial CDC/RDC signoff was performed. Formal evidence is bounded or fixed/reduced-scope where stated; historical solver-bound jobs remain unresolved. The design has no live exchange connection or trading functionality.
+
+## W1 wide datapath (in progress)
+
+`rtl/w1/` is a 64-bit native-stream version of the same profile: wide
+Eth/IPv4/UDP/Mold parser, normalised event FIFO, pipelined 512x2 book,
+same decision engine, plus passive telemetry counters/histogram
+(`wire_w1_top`). Cocotb tests live in `tb/wide_itch_decoder`,
+`tb/w1_parser`, `tb/w1_book`, `tb/w1_top`, `tb/w1_telemetry*`.
+ECP5 place-and-route (`flow/w1_ecp5/`, out-of-context shell) reached
+30.71 MHz against a 50 MHz constraint - target not met, no line-rate
+or physical claim.
