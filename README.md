@@ -6,6 +6,8 @@ The implemented profile is intentionally narrow: Ethernet II carrying fixed-prof
 
 ## Datapath
 
+Blue = datapath, orange = control, green = memory/state, purple = output, grey = external.
+
 ```mermaid
 flowchart LR
     RX["64-bit post-MAC interface<br/>data / keep / valid / ready / last"]
@@ -27,6 +29,16 @@ flowchart LR
     RXCLK["rx_clk"] -.-> AFIFO
     PROC["proc_clk"] -.-> AFIFO
     AFIFO -->|"proc_clk stream"| RX
+    classDef data fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef ctrl fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef mem fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef out fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef ext fill:#f3f4f6,stroke:#6b7280,color:#111827
+    class RX,RXBEATS,RXCLK,PROC ext
+    class IB,AFIFO,BOOK mem
+    class GB,ETH,IP,UDP,MOLD,ITCH,EVT data
+    class AGG,DEC ctrl
+    class OUT out
 ```
 
 Architecture A is byte-serial after the 64-bit ingress buffer: each protocol stage handles one byte at a time, keeping header and boundary state straightforward while preserving natural ready/valid backpressure. Packet-final markers travel with the byte stream. WIRE-029 adds an optional two-clock FIFO wrapper before the same functional top; it does not change the single-clock baseline or its A/B measurements.
@@ -97,7 +109,7 @@ run_cocotb tb/functional_mvp
 (cd formal/decision_engine && sby -f decision_reference.sby)
 ```
 
-The replay format and measurement boundaries are documented in [WIRE-030](tasks/WIRE-030.md). The saved full implementation commands are [`synthesis_command.txt`](results/raw/implementation/wire027/synthesis_command.txt) and [`pnr_command.txt`](results/raw/implementation/wire027/pnr_command.txt); the [WIRE-027 report](results/processed/WIRE-027-bottleneck-experiment.md) and [WIRE-028 report](results/processed/WIRE-028-architecture-ab-comparison.md) link the complete retained reports. Reproducing those campaigns is not needed for the quick-start checks.
+The saved full implementation commands are [`synthesis_command.txt`](results/raw/implementation/wire027/synthesis_command.txt) and [`pnr_command.txt`](results/raw/implementation/wire027/pnr_command.txt); the [WIRE-027 report](results/processed/WIRE-027-bottleneck-experiment.md) and [WIRE-028 report](results/processed/WIRE-028-architecture-ab-comparison.md) link the complete retained reports. Reproducing those campaigns is not needed for the quick-start checks.
 
 The work used the qualified open-source EDA/verification toolchain and AI-assisted planning, review and implementation. No claim of exclusively manual authorship is made. The [third-party manifest](docs/THIRD_PARTY_MANIFEST.md) records reference projects; no third-party datapath RTL is a project dependency.
 
