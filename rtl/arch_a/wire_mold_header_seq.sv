@@ -80,9 +80,6 @@ module wire_mold_header_seq (
     wire [63:0] candidate_sequence = candidate_header[79:16];
     wire [15:0] candidate_count = candidate_header[15:0];
 
-    logic controller_valid_q;
-    logic recovery_required_q;
-
     assign packet_valid = packet_valid_q;
     assign packet_sequence = packet_sequence_q;
     assign packet_message_count = packet_count_q;
@@ -107,6 +104,9 @@ module wire_mold_header_seq (
     assign in_ready = (state_q == S_HEADER) || (state_q == S_DROP) ||
                       ((state_q == S_BODY) &&
                        !body_last_q && (!body_valid_q || out_ready));
+
+    logic controller_valid_q;
+    logic recovery_required_q;
 
     always_ff @(posedge clk) begin
         if (rst || rearm) begin
