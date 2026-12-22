@@ -117,6 +117,10 @@ module wire_arch_a_parser_top (
     // The upstream-ready mask is the only parser-wide quarantine boundary.
     // If a fatal result arrives mid-frame, continue accepting that frame's
     // tail; once its accepted rx_last closes, no next frame can enter.
+    logic b_ready_internal;
+    logic [2:0] itch_event_kind;
+    logic itch_event_valid;
+
     assign rx_ready = b_ready &&
                       ((!parser_recovery_q && !fatal_detected) || frame_open_q);
 
@@ -160,10 +164,6 @@ module wire_arch_a_parser_top (
         .in_ready(b_ready), .in_last(rx_last), .out_data(b_data),
         .out_keep(b_keep), .out_valid(b_valid), .out_ready(b_ready_internal),
         .out_last(b_last));
-
-    logic b_ready_internal;
-    logic [2:0] itch_event_kind;
-    logic itch_event_valid;
 
     wire_gearbox_64to8 gearbox (
         .clk(clk), .rst(stage_rst), .in_data(b_data), .in_valid(b_valid),
